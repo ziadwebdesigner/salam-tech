@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salam Tech | Marketplace</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- ================= شريط التنقل العلوي (الهيدر) ================= -->
+    <header class="header">
+        <a href="#home" class="logo">Salam Tech<span>.</span></a>
+        <nav class="nav">
+            <a href="#home">الرئيسية</a>
+            <a href="#products">المنتجات</a>
+            <a href="#contact">تواصل معنا</a>
+        </nav>
+        <div class="header-actions">
+            <button class="visitor-badge" type="button" onclick="openVisitsModal()">الزيارات: <span id="visitCount">0</span></button>
+            <button id="authBtn" class="account-btn" type="button" onclick="openAuthModal()">دخول / حساب جديد</button>
+            <button id="vendorDashboardBtn" class="account-btn hidden" type="button" onclick="toggleVendorDashboard()">لوحة التاجر</button>
+            <button id="profileBtn" class="account-btn hidden" type="button" onclick="toggleProfileSection()">إعدادات الحساب</button>
+            <button class="cart-btn" type="button" onclick="toggleCart()">السلة <span id="cart-count">0</span></button>
+        </div>
+    </header>
+
+    <!-- ================= المحتوى الرئيسي ================= -->
+    <main>
+        <!-- الواجهة الرئيسية (الهيرو) -->
+        <section id="home" class="hero">
+            <div class="hero-background"></div>
+            <div class="hero-content">
+                <div class="badge">سوق مفتوح للجميع</div>
+                <h1>سوق <span>Salam Tech</span> الحر</h1>
+                <p>تسوق أحدث المنتجات، أو أنشئ حسابك واعرض منتجك وسعرك فوراً في المتجر.</p>
+                <div class="hero-buttons">
+                    <a href="#products" class="btn primary">تصفح المنتجات</a>
+                    <button class="btn secondary" type="button" onclick="openAuthModal()">انضم للسوق</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- قسم المنتجات -->
+        <section id="products" class="section products">
+            <div class="section-label">المتجر</div>
+            <h2>المنتجات المعروضة</h2>
+            <div class="products-grid" id="products-grid"></div>
+        </section>
+<!-- قسم تواصل معنا -->
+        <section id="contact" class="section contact">
+            <div class="contact-info">
+                <h2>لنتحدث معاً</h2>
+                <div class="contact-line">
+                    <span>📞</span>
+                    <span style="direction: ltr; display: inline-block;">+20 1551050507</span>
+                </div>
+            </div>
+            <form id="contactForm">
+                <div class="input-group">
+                    <label>الاسم</label>
+                    <input type="text" id="contactName" required placeholder="اكتب اسمك">
+                </div>
+                <div class="input-group">
+                    <label>رقم الهاتف</label>
+                    <input type="tel" id="contactPhone" inputmode="numeric" pattern="[0-9]*" oninput="this.value = this.value.replace(/[^0-9]/g, '')" required placeholder="01000000000">
+                </div>
+                <div class="input-group">
+                    <label>الرسالة</label>
+                    <textarea id="contactMessage" required placeholder="اكتب رسالتك هنا..."></textarea>
+                </div>
+                <button type="submit" class="submit-btn">إرسال الرسالة عبر واتساب 💬</button>
+            </form>
+        </section>
+
+    <!-- ================= نافذة إتمام الطلب ================= -->
+    <div class="auth-overlay" id="checkoutOverlay" onclick="closeCheckoutModal()"></div>
+    <div class="auth-modal" id="checkoutModal">
+        <button class="close-modal" type="button" onclick="closeCheckoutModal()">&times;</button>
+        <div class="section-label">إتمام الطلب</div>
+        <h2>بيانات التوصيل</h2>
+        <form id="checkoutForm" onsubmit="processWhatsAppCheckout(event)">
+            <div class="input-group">
+                <label>الاسم الكامل</label>
+                <input type="text" id="custName" required placeholder="اكتب اسمك بالكامل">
+            </div>
+            <div class="input-group">
+                <label>رقم الهاتف الأساسي</label>
+                <input type="tel" id="primary-phone" required placeholder="01xxxxxxxxx">
+            </div>
+            <div class="input-group">
+                <label>رقم هاتف إضافي (احتياطي)</label>
+                <input type="tel" id="secondary-phone" required placeholder="01xxxxxxxxx">
+            </div>
+            <div class="input-group">
+                <label>عنوان التوصيل بالتفصيل</label>
+                <textarea id="custAddress" required placeholder="المحافظة، المدينة، الشارع، رقم العمارة والشقة..."></textarea>
+            </div>
+            <button type="submit" class="submit-btn">تأكيد وإرسال الطلب عبر واتساب 💬</button>
+        </form>
+    </div>
+
+    <!-- ================= نافذة تعديل المنتج ================= -->
+    <div class="auth-overlay" id="editModalOverlay" onclick="closeEditModal()"></div>
+    <div class="auth-modal" id="editProductModal">
+        <button class="close-modal" type="button" onclick="closeEditModal()">&times;</button>
+        <div class="section-label">تعديل المنتجات</div>
+        <h2>تعديل بيانات المنتج</h2>
+        <form id="editProductForm" onsubmit="saveProductEdit(event)">
+            <input type="hidden" id="editProductId">
+            <div class="input-group">
+                <label>اسم المنتج</label>
+                <input type="text" id="editProductName" required>
+            </div>
+            <div class="input-group">
+                <label>السعر (جم)</label>
+                <input type="number" id="editProductPrice" min="1" step="0.01" required>
+            </div>
+            <div class="input-group">
+                <label>رابط صورة المنتج</label>
+                <input type="url" id="editProductImage" placeholder="https://example.com/image.jpg">
+            </div>
+            <button type="submit" class="submit-btn">حفظ التعديلات</button>
+        </form>
+    </div>
+
+    <!-- ================= نافذة الزيارات ================= -->
+    <div class="auth-overlay" id="visitsOverlay" onclick="closeVisitsModal()"></div>
+    <div class="auth-modal visits-modal" id="visitsModal">
+        <button class="close-modal" type="button" onclick="closeVisitsModal()">&times;</button>
+        <div class="section-label">الإحصائيات</div>
+        <h2>سجل زيارات الموقع</h2>
+        <div id="visitsLogContainer" class="visits-log"></div>
+    </div>
+
+    <!-- ================= نافذة إعدادات الحساب ================= -->
+    <div class="auth-overlay" id="accountOverlay" onclick="toggleProfileSection()"></div>
+    <div class="auth-modal account-modal" id="accountModal">
+        <button class="close-modal" type="button" onclick="toggleProfileSection()">&times;</button>
+        <div class="section-label">حسابي الشخصي</div>
+        <div class="account-header">
+            <div class="profile-avatar" id="profileAvatar">A</div>
+            <div>
+                <h2 id="welcomeUserText">إعدادات الحساب</h2>
+                <p class="account-subtext" id="welcomeUserEmail"></p>
+            </div>
+        </div>
+
+        <div class="account-dashboard">
+            <div class="user-info-card" style="grid-column: 1 / -1;">
+                <h3><span class="card-icon">✎</span>تعديل الملف الشخصي</h3>
+                <form id="profileForm" onsubmit="saveProfile(event)">
+                    <div class="input-group">
+                        <label>الاسم الكامل / اسم المتجر</label>
+                        <input type="text" id="editName" required>
+                    </div>
+                    <div class="input-group">
+                        <label>البريد الإلكتروني</label>
+                        <input type="email" id="editEmail" required>
+                    </div>
+                    <div class="input-group">
+                        <label>السيرة الذاتية</label>
+                        <textarea id="editBio" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="submit-btn">حفظ التعديلات</button>
+                </form>
+                <div class="account-btn-row">
+                    <button class="btn-logout" type="button" onclick="logout()">تسجيل الخروج</button>
+                    <button class="btn-delete-acc" type="button" onclick="deleteMyAccount()">حذف الحساب</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= نافذة لوحة التاجر ================= -->
+    <div class="auth-overlay" id="vendorOverlay" onclick="toggleVendorDashboard()"></div>
+    <div class="auth-modal account-modal" id="vendorModal">
+        <button class="close-modal" type="button" onclick="toggleVendorDashboard()">&times;</button>
+        <div class="section-label">لوحة التاجر</div>
+        <h2>إدارة منتجاتك</h2>
+
+        <div class="account-dashboard">
+            <div class="vendor-box" style="grid-column: 1 / -1;">
+                <h3><span class="card-icon vendor">+</span>إضافة منتج جديد</h3>
+                <form id="addProductForm" class="vendor-form">
+                    <div class="input-group">
+                        <label>اسم المنتج</label>
+                        <input type="text" id="pName" required placeholder="مثال: سماعة جيمنج">
+                    </div>
+                    <div class="input-group">
+                        <label>السعر (جم)</label>
+                        <input type="number" id="pPrice" min="1" required placeholder="150">
+                    </div>
+                    <div class="input-group">
+                        <label>صورة المنتج</label>
+                        <label class="image-dropzone" id="imageDropzone" for="pImage">
+                            <img class="dropzone-preview hidden" id="pImagePreview" alt="معاينة صورة المنتج">
+                            <span class="dropzone-placeholder" id="dropzonePlaceholder">
+                                <span class="dropzone-icon">⤒</span>اضغط لاختيار صورة المنتج
+                            </span>
+                        </label>
+                        <input type="file" id="pImage" accept="image/*" required class="visually-hidden">
+                    </div>
+                    <button type="submit" class="submit-btn">نشر المنتج في المتجر</button>
+                </form>
+
+                <div class="user-products-container" style="margin-top: 25px;">
+                    <h3 style="font-size: 16px; margin-bottom: 12px;"><span class="card-icon vendor">📦</span>منتجاتي المعروضة</h3>
+                    <div id="userProductsList" class="user-products-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= نافذة تسجيل الدخول / حساب جديد ================= -->
+    <div class="auth-overlay" id="authOverlay" onclick="closeAuthModal()"></div>
+    <div class="auth-modal" id="authModal">
+        <button class="close-modal" type="button" onclick="closeAuthModal()">&times;</button>
+        <div class="auth-tabs">
+            <button id="tabLogin" class="active" type="button" onclick="switchAuthTab('login')">تسجيل الدخول</button>
+            <button id="tabRegister" type="button" onclick="switchAuthTab('register')">حساب جديد</button>
+        </div>
+
+        <!-- تسجيل الدخول -->
+        <form id="loginForm" class="auth-form">
+            <div class="input-group">
+                <label>البريد الإلكتروني</label>
+                <input type="email" id="loginEmail" required>
+            </div>
+            <div class="input-group">
+                <label>كلمة المرور</label>
+                <input type="password" id="loginPass" required>
+            </div>
+            <button type="submit" class="submit-btn">دخول</button>
+        </form>
+
+        <!-- حساب جديد -->
+        <form id="registerForm" class="auth-form hidden">
+            <div class="input-group">
+                <label>الاسم الكامل / اسم المتجر</label>
+                <input type="text" id="regName" required>
+            </div>
+            <div class="input-group">
+                <label>البريد الإلكتروني</label>
+                <input type="email" id="regEmail" required>
+            </div>
+            <div class="input-group">
+                <label>كلمة المرور</label>
+                <input type="password" id="regPass" minlength="6" required>
+            </div>
+            <button type="submit" class="submit-btn">إنشاء الحساب</button>
+        </form>
+    </div>
+
+    <!-- ================= شريط السلة الجانبي ================= -->
+    <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+    <aside class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h3>سلة التسوق</h3>
+            <button type="button" onclick="toggleCart()" class="close-cart">&times;</button>
+        </div>
+        <div class="cart-items" id="cartItems"></div>
+        <div class="cart-footer">
+            <div class="total-price">
+                <span>الإجمالي:</span>
+                <span id="cartTotal">0 جم</span>
+            </div>
+            <button type="button" class="submit-btn" onclick="checkout()">إتمام الشراء</button>
+        </div>
+    </aside>
+
+    <!-- ================= تذييل الصفحة (الفوتر) ================= -->
+    <footer class="footer">
+        <div class="footer-logo">Salam Tech<span>.</span></div>
+        <p>جميع الحقوق محفوظة © 2026</p>
+        <p>Salam Tech Marketplace</p>
+        <p>عدد الزوار: <span id="visitCountFooter">0</span></p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
